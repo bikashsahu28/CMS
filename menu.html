@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu - Canteen Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body style="padding-top: 80px;">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html"><i class="fa-solid fa-utensils me-2"></i> CMS</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="menu.html">Menu</a></li>
+                    <li class="nav-item"><a class="nav-link" href="booking.html">Book Table</a></li>
+                    <li class="nav-item"><a class="nav-link" href="tracking.html">Track Order</a></li>
+                    <li class="nav-item"><a class="nav-link text-primary fw-bold" href="admin.html">Admin</a></li>
+                    <li class="nav-item ms-3">
+                        <button class="btn btn-outline-custom position-relative" data-bs-toggle="modal" data-bs-target="#cartModal" id="cartBtn">
+                            <i class="fa-solid fa-cart-shopping"></i> Cart
+                            <span class="cart-badge" style="display: none;">0</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container my-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold" style="color: var(--primary);">Our Menu</h2>
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-outline-secondary filter-btn active" data-filter="All">All</button>
+                <button type="button" class="btn btn-outline-secondary filter-btn" data-filter="Snacks">Snacks</button>
+                <button type="button" class="btn btn-outline-secondary filter-btn" data-filter="Meals">Meals</button>
+                <button type="button" class="btn btn-outline-secondary filter-btn" data-filter="Beverages">Beverages</button>
+            </div>
+        </div>
+
+        <div class="row g-4" id="menuContainer">
+            <!-- Menu items will be loaded here dynamically -->
+        </div>
+    </div>
+
+    <!-- Cart Modal -->
+    <div class="modal fade" id="cartModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-cart-shopping me-2"></i>Your Cart</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="cartItemsContainer">
+                    <!-- Cart items will be loaded here -->
+                </div>
+                <div class="modal-footer d-flex justify-content-between align-items-center bg-light">
+                    <h5 class="fw-bold mb-0">Total: ₹<span id="cartTotal">0</span></h5>
+                    <button type="button" class="btn btn-primary-custom" id="checkoutBtn">Checkout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer><p class="mb-0">&copy; 2023 Canteen Management System. All Rights Reserved.</p></footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuContainer = document.getElementById('menuContainer');
+            const cartItemsContainer = document.getElementById('cartItemsContainer');
+            const cartTotalEl = document.getElementById('cartTotal');
+            let currentFilter = 'All';
+
+            function renderMenu() {
+                const menu = getMenu();
+                menuContainer.innerHTML = '';
+                const filteredMenu = currentFilter === 'All' ? menu : menu.filter(item => item.category === currentFilter);
+                
+                if (filteredMenu.length === 0) {
+                    menuContainer.innerHTML = '<div class="col-12 text-center text-muted"><p>No items found in this category.</p></div>';
+                    return;
+                }
+
+                filteredMenu.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'col-md-4 col-sm-6';
+                    card.innerHTML = `
+                        <div class="menu-card h-100 d-flex flex-column">
+                            <img src="${item.image}" alt="${item.name}" class="img-fluid w-100">
+                            <div class="menu-card-body flex-grow-1 d-flex flex-column justify-content-between">
+                                <div>
+                                    <h5 class="fw-bold mb-1">${item.name}</h5>
+                                    <span class="badge bg-secondary mb-2">${item.category}</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <span class="item-price">₹${item.price}</span>
+                                    <button class="btn btn-sm btn-primary-custom px-3" onclick="addToCart(${item.id})">Add <i class="fa-solid fa-plus ms-1"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    menuContainer.appendChild(card);
+                });
+            }
+
+            // Filter logic
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    currentFilter = e.target.dataset.filter;
+                    renderMenu();
+                });
+            });
+
+            window.addToCart = function(id) {
+                const menu = getMenu();
+                const cart = getCart();
+                const item = menu.find(i => i.id === id);
+                
+                if(item) {
+                    const existing = cart.find(c => c.id === id);
+                    if(existing) {
+                        existing.quantity += 1;
+                    } else {
+                        cart.push({...item, quantity: 1});
+                    }
+                    saveCart(cart);
+                    
+                    // Simple toast notification
+                    Swal.fire({
+                        toast: true, position: 'top-end', icon: 'success', title: `${item.name} added to cart`, showConfirmButton: false, timer: 1500
+                    });
+                }
+            };
+
+            function renderCart() {
+                const cart = getCart();
+                cartItemsContainer.innerHTML = '';
+                let total = 0;
+
+                if (cart.length === 0) {
+                    cartItemsContainer.innerHTML = '<div class="text-center text-muted p-3"><i class="fa-solid fa-cart-shopping fa-3x mb-3"></i><p>Your cart is empty.</p></div>';
+                    cartTotalEl.innerText = '0';
+                    return;
+                }
+
+                cart.forEach((item, index) => {
+                    total += item.price * item.quantity;
+                    const el = document.createElement('div');
+                    el.className = 'd-flex justify-content-between align-items-center border-bottom pb-2 mb-2';
+                    el.innerHTML = `
+                        <div>
+                            <h6 class="mb-0 fw-bold">${item.name}</h6>
+                            <small class="text-muted">₹${item.price} x ${item.quantity}</small>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <h6 class="mb-0 me-3">₹${item.price * item.quantity}</h6>
+                            <button class="btn btn-sm btn-danger px-2 py-1" onclick="removeFromCart(${index})"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    `;
+                    cartItemsContainer.appendChild(el);
+                });
+                cartTotalEl.innerText = total;
+            }
+
+            window.removeFromCart = function(index) {
+                const cart = getCart();
+                cart.splice(index, 1);
+                saveCart(cart);
+                renderCart();
+            };
+
+            document.getElementById('cartModal').addEventListener('show.bs.modal', renderCart);
+
+            document.getElementById('checkoutBtn').addEventListener('click', () => {
+                const cart = getCart();
+                if(cart.length === 0) {
+                    Swal.fire('Empty Cart', 'Please add items to checkout.', 'warning');
+                    return;
+                }
+
+                const orders = getOrders();
+                const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+                const orderId = generateId().toUpperCase();
+                
+                const newOrder = {
+                    id: orderId,
+                    items: cart,
+                    total: total,
+                    date: new Date().toISOString(),
+                    status: 'Pending' // Pending, Preparing, Ready
+                };
+
+                orders.push(newOrder);
+                localStorage.setItem('cms_orders', JSON.stringify(orders));
+                
+                // Clear cart
+                saveCart([]);
+                
+                // Close modal and show success
+                bootstrap.Modal.getInstance(document.getElementById('cartModal')).hide();
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Order Placed!',
+                    html: `Your order ID is <b class="text-primary">${orderId}</b><br>Please save this to track your order.`,
+                    confirmButtonText: 'Track Order'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = 'tracking.html';
+                    }
+                });
+            });
+
+            renderMenu();
+        });
+    </script>
+</body>
+</html>

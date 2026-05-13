@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Order - Canteen Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body style="padding-top: 80px;">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html"><i class="fa-solid fa-utensils me-2"></i> CMS</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="menu.html">Menu</a></li>
+                    <li class="nav-item"><a class="nav-link" href="booking.html">Book Table</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="tracking.html">Track Order</a></li>
+                    <li class="nav-item"><a class="nav-link text-primary fw-bold" href="admin.html">Admin</a></li>
+                    <li class="nav-item ms-3">
+                        <a href="menu.html" class="btn btn-outline-custom position-relative">
+                            <i class="fa-solid fa-cart-shopping"></i> Cart
+                            <span class="cart-badge" style="display: none;">0</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="glass-panel p-5 text-center">
+                    <i class="fa-solid fa-map-location-dot fa-4x text-primary mb-4"></i>
+                    <h2 class="fw-bold mb-4">Track Your Order</h2>
+                    
+                    <div class="input-group mb-4">
+                        <input type="text" id="trackId" class="form-control form-control-custom" placeholder="Enter Order ID (e.g. 5K9L2M)" style="border-top-right-radius: 0; border-bottom-right-radius: 0;">
+                        <button class="btn btn-primary-custom" type="button" id="trackBtn" style="border-top-left-radius: 0; border-bottom-left-radius: 0; padding-left: 30px; padding-right: 30px;">Track</button>
+                    </div>
+
+                    <div id="trackingResult" class="d-none mt-5 text-start border-top pt-4">
+                        <h5 class="fw-bold mb-3">Order Details: <span class="text-primary" id="rOrderId"></span></h5>
+                        <p class="mb-1 text-muted">Placed on: <span id="rDate" class="fw-bold text-dark"></span></p>
+                        <p class="mb-4 text-muted">Total Amount: <span id="rTotal" class="fw-bold text-success"></span></p>
+
+                        <div class="position-relative m-4">
+                            <div class="progress" style="height: 5px;">
+                                <div class="progress-bar bg-primary" id="rProgress" role="progressbar" style="width: 0%;"></div>
+                            </div>
+                            <button type="button" class="position-absolute top-0 start-0 translate-middle btn btn-sm btn-primary rounded-pill" style="width: 2rem; height:2rem;"><i class="fa-solid fa-check"></i></button>
+                            <button type="button" class="position-absolute top-0 start-50 translate-middle btn btn-sm btn-light border rounded-pill" id="step2" style="width: 2rem; height:2rem;"><i class="fa-solid fa-fire-burner"></i></button>
+                            <button type="button" class="position-absolute top-0 start-100 translate-middle btn btn-sm btn-light border rounded-pill" id="step3" style="width: 2rem; height:2rem;"><i class="fa-solid fa-bell-concierge"></i></button>
+                        </div>
+                        <div class="d-flex justify-content-between mt-3">
+                            <small class="text-muted fw-bold">Pending</small>
+                            <small class="text-muted fw-bold">Preparing</small>
+                            <small class="text-muted fw-bold">Ready</small>
+                        </div>
+                        <div class="text-center mt-4">
+                            <span class="badge fs-6" id="rStatusBadge"></span>
+                        </div>
+                    </div>
+
+                    <div id="notFound" class="d-none mt-4 text-danger fw-bold">
+                        <i class="fa-solid fa-circle-exclamation me-2"></i>Order not found. Please check the ID and try again.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer><p class="mb-0">&copy; 2023 Canteen Management System. All Rights Reserved.</p></footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        document.getElementById('trackBtn').addEventListener('click', () => {
+            const id = document.getElementById('trackId').value.trim().toUpperCase();
+            if(!id) return;
+
+            const orders = getOrders();
+            const order = orders.find(o => o.id === id);
+
+            const resultDiv = document.getElementById('trackingResult');
+            const notFoundDiv = document.getElementById('notFound');
+
+            if(order) {
+                notFoundDiv.classList.add('d-none');
+                resultDiv.classList.remove('d-none');
+
+                document.getElementById('rOrderId').innerText = order.id;
+                document.getElementById('rDate').innerText = new Date(order.date).toLocaleString();
+                document.getElementById('rTotal').innerText = `₹${order.total}`;
+
+                const bar = document.getElementById('rProgress');
+                const step2 = document.getElementById('step2');
+                const step3 = document.getElementById('step3');
+                const badge = document.getElementById('rStatusBadge');
+
+                // Reset
+                step2.className = 'position-absolute top-0 start-50 translate-middle btn btn-sm btn-light border rounded-pill';
+                step3.className = 'position-absolute top-0 start-100 translate-middle btn btn-sm btn-light border rounded-pill';
+                badge.className = 'badge fs-6';
+
+                if(order.status === 'Pending') {
+                    bar.style.width = '0%';
+                    badge.classList.add('status-pending');
+                    badge.innerText = 'Pending';
+                } else if(order.status === 'Preparing') {
+                    bar.style.width = '50%';
+                    step2.className = 'position-absolute top-0 start-50 translate-middle btn btn-sm btn-primary rounded-pill';
+                    badge.classList.add('status-preparing');
+                    badge.innerText = 'Preparing';
+                } else if(order.status === 'Ready') {
+                    bar.style.width = '100%';
+                    step2.className = 'position-absolute top-0 start-50 translate-middle btn btn-sm btn-primary rounded-pill';
+                    step3.className = 'position-absolute top-0 start-100 translate-middle btn btn-sm btn-success rounded-pill';
+                    badge.classList.add('status-ready');
+                    badge.innerText = 'Ready for Pickup';
+                }
+
+            } else {
+                resultDiv.classList.add('d-none');
+                notFoundDiv.classList.remove('d-none');
+            }
+        });
+    </script>
+</body>
+</html>

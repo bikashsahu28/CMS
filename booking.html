@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Table - Canteen Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body style="padding-top: 80px;">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html"><i class="fa-solid fa-utensils me-2"></i> CMS</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="menu.html">Menu</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="booking.html">Book Table</a></li>
+                    <li class="nav-item"><a class="nav-link" href="tracking.html">Track Order</a></li>
+                    <li class="nav-item"><a class="nav-link text-primary fw-bold" href="admin.html">Admin</a></li>
+                    <li class="nav-item ms-3">
+                        <a href="menu.html" class="btn btn-outline-custom position-relative">
+                            <i class="fa-solid fa-cart-shopping"></i> Cart
+                            <span class="cart-badge" style="display: none;">0</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="glass-panel p-5">
+                    <div class="text-center mb-4">
+                        <h2 class="fw-bold" style="color: var(--primary);">Reserve a Table</h2>
+                        <p class="text-muted">Ensure your spot during rush hours</p>
+                    </div>
+
+                    <form id="bookingForm">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Full Name</label>
+                                <input type="text" class="form-control form-control-custom" id="bName" required placeholder="John Doe">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Phone Number</label>
+                                <input type="tel" class="form-control form-control-custom" id="bPhone" required placeholder="1234567890">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Date</label>
+                                <input type="date" class="form-control form-control-custom" id="bDate" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Time</label>
+                                <input type="time" class="form-control form-control-custom" id="bTime" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Number of Guests</label>
+                                <select class="form-select form-control-custom" id="bGuests" required>
+                                    <option value="" selected disabled>Select guests...</option>
+                                    <option value="1">1 Person</option>
+                                    <option value="2">2 People</option>
+                                    <option value="3">3 People</option>
+                                    <option value="4">4 People</option>
+                                    <option value="5+">5+ People</option>
+                                </select>
+                            </div>
+                            <div class="col-12 mt-4 text-center">
+                                <button type="submit" class="btn btn-primary-custom w-100 py-3 fs-5"><i class="fa-solid fa-calendar-check me-2"></i> Confirm Booking</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer><p class="mb-0">&copy; 2023 Canteen Management System. All Rights Reserved.</p></footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set min date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('bDate').min = today;
+
+            document.getElementById('bookingForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const booking = {
+                    id: generateId().toUpperCase(),
+                    name: document.getElementById('bName').value,
+                    phone: document.getElementById('bPhone').value,
+                    date: document.getElementById('bDate').value,
+                    time: document.getElementById('bTime').value,
+                    guests: document.getElementById('bGuests').value,
+                    status: 'Confirmed'
+                };
+
+                const bookings = getBookings();
+                bookings.push(booking);
+                localStorage.setItem('cms_bookings', JSON.stringify(bookings));
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Table Booked!',
+                    html: `Your booking ID is <b class="text-primary">${booking.id}</b>.<br>See you on ${booking.date} at ${booking.time}.`,
+                    confirmButtonText: 'Great!'
+                }).then(() => {
+                    document.getElementById('bookingForm').reset();
+                });
+            });
+        });
+    </script>
+</body>
+</html>
